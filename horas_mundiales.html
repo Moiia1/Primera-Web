@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reloj Mundial</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #0b0c2a;
+      color: #fff;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    #countries {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .country {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      margin: 10px;
+      padding: 15px 25px;
+      min-width: 150px;
+    }
+    .time {
+      font-size: 1.5em;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Reloj Mundial 🌎</h1>
+  <div id="countries"></div>
+
+  <!-- Librería Luxon para manejar zonas horarias -->
+  <script src="https://cdn.jsdelivr.net/npm/luxon@3.6.0/build/global/luxon.min.js"></script>
+  <script>
+    const { DateTime } = luxon;
+
+    // Lista de países con su zona horaria
+    const countryList = [
+      { name: "España", tz: "Europe/Madrid" },
+      { name: "México", tz: "America/Mexico_City" },
+      { name: "Perú", tz: "America/Lima" },
+      { name: "Japón", tz: "Asia/Tokyo" },
+      { name: "Reino Unido", tz: "Europe/London" },
+      { name: "China", tz: "Asia/Shanghai" },
+      { name: "India", tz: "Asia/Kolkata" },
+    ];
+
+    const countriesDiv = document.getElementById('countries');
+
+    // Crear elementos de cada país
+    const trivia = {
+  "España": { pregunta: "¿Quien es la persona mas guapa de España?", respuesta: "Moises" },
+  "México": { pregunta: "¿Plato típico mexicano con tortilla y chile?", respuesta: "Taco" },
+  "Perú": { pregunta: "¿Montaña famosa de Perú visitada por turistas?", respuesta: "Machu Picchu" },
+  "Reino Unido": { pregunta: "¿Cual es la capital?", respuesta: "Hola Luigi" },
+  "China": { pregunta: "¿Como se dice espejo en chino?", respuesta: "Aito yo" },
+  "Japón": { pregunta: "¿Cuál es la capital de Japón?", respuesta: "Tokyo" },
+  "India": { pregunta: "¿Monumento famoso símbolo del amor?", respuesta: "Taj Mahal" }
+};
+
+countryList.forEach(c => {
+  const div = document.createElement('div');
+  div.className = 'country';
+  div.id = c.name.replace(/\s/g, "_");
+  div.innerHTML = `<h3>${c.name}</h3><p class="time">Cargando...</p>`;
+  
+  // Esto agrega la trivia al hacer clic
+  div.addEventListener('click', () => {
+    const t = trivia[c.name];
+    if(t){
+      const userAnswer = prompt(t.pregunta);
+      if(userAnswer && userAnswer.trim().toLowerCase() === t.respuesta.toLowerCase()){
+        alert(`✅ Correcto! La respuesta es ${t.respuesta}`);
+      } else {
+        alert(`❌ Incorrecto. La respuesta correcta es ${t.respuesta}`);
+      }
+    } else {
+      alert("No hay trivia disponible para este país 😅");
+    }
+  });
+
+  countriesDiv.appendChild(div);
+});
+
+    // Función para actualizar la hora
+    function updateTimes() {
+      countryList.forEach(c => {
+        const now = DateTime.now().setZone(c.tz);
+        const hour = now.toFormat('HH:mm:ss');
+        const divId = c.name.replace(/\s/g, "_");
+        document.querySelector(`#${divId} .time`).innerText = hour;
+      });
+    }
+
+    // Actualizar cada segundo
+    setInterval(updateTimes, 1000);
+    updateTimes(); // actualizar al cargar
+  </script>
+</body>
+</html>
